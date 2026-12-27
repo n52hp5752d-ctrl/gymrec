@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ジム記録</title>
+<meta name="description" content="ジムのトレーニング記録アプリ">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ジム記録">
+<meta name="format-detection" content="telephone=no,date=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="view-record" class="view">
+  <h1 class="sr-only">記録</h1>
+  <select id="rec-ex" class="picker" aria-label="種目"></select>
+  <p id="rec-none" class="empty" hidden>種目がありません。「設定」から追加してください。</p>
+  <div id="rec-body">
+    <section class="card tip" aria-live="polite">
+      <div class="tip-head">
+        <span id="tip-label"></span>
+        <button id="tip-use" class="small-btn">この内容を使う</button>
+      </div>
+      <p id="tip-main"></p>
+      <p id="tip-why" class="muted"></p>
+    </section>
+    <div id="in-w"></div>
+    <div id="in-r"></div>
+    <section>
+      <h2>今日 <span id="today-count" class="muted"></span></h2>
+      <div id="today-list"></div>
+    </section>
+    <section>
+      <h2>これまでの記録</h2>
+      <p class="muted hint">タップすると修正・削除できます</p>
+      <div id="history"></div>
+      <button id="more" class="wide-btn" hidden>もっと見る</button>
+    </section>
+  </div>
+</main>
+
+<main id="view-chart" class="view" hidden>
+  <h1 class="sr-only">グラフ</h1>
+  <select id="ch-ex" class="picker" aria-label="種目"></select>
+  <div id="ch-metric" class="seg" role="group" aria-label="表示する値">
+    <button data-v="max">最大重量</button><button data-v="orm">推定1RM</button>
+  </div>
+  <div id="ch-range" class="seg" role="group" aria-label="期間">
+    <button data-v="1">1か月</button><button data-v="3">3か月</button><button data-v="0">全期間</button>
+  </div>
+  <section class="card">
+    <p id="ch-empty" class="empty" hidden></p>
+    <div id="ch-body">
+      <p id="ch-date" class="muted"></p>
+      <p id="ch-value"></p>
+      <div id="ch-svg"></div>
+      <p class="muted hint">グラフを指でなぞると、日ごとの値を確認できます</p>
+    </div>
+  </section>
+  <details id="ch-details" class="card"><summary>数値の一覧</summary><table id="ch-table"></table></details>
+</main>
+
+<main id="view-settings" class="view" hidden>
+  <h1 class="sr-only">設定</h1>
+  <h2>種目</h2>
+  <p class="muted hint">タップすると編集・削除できます</p>
+  <div id="ex-list" class="list"></div>
+  <button id="ex-add" class="wide-btn">＋ 種目を追加</button>
+  <h2>データの保管</h2>
+  <p class="muted">記録はこのiPhoneの中だけにあります。機種変更や故障に備えて、ときどき書き出してください。</p>
+  <button id="export" class="wide-btn">ファイルに書き出す</button>
+  <button id="import" class="wide-btn">ファイルから復元する</button>
+  <input id="import-file" type="file" accept=".json,application/json,text/plain" hidden>
+</main>
+
+<footer>
+  <button id="save">記録する</button>
+  <nav aria-label="画面の切り替え">
+    <button data-tab="record"><svg viewBox="0 0 24 24"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/></svg>記録</button>
+    <button data-tab="chart"><svg viewBox="0 0 24 24"><path d="M3 20h18M4 15l5-5 4 3 7-8"/></svg>グラフ</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>設定</button>
+  </nav>
+</footer>
+
+<dialog id="set-dlg" aria-labelledby="set-title">
+  <h2 id="set-title" tabindex="-1" autofocus>記録を修正</h2>
+  <div id="ed-w"></div>
+  <div id="ed-r"></div>
+  <label class="field">日付<input id="ed-date" type="date" required></label>
+  <button id="ed-save" class="primary">保存</button>
+  <div class="row"><button id="ed-del" class="danger">削除</button><button class="cancel">キャンセル</button></div>
+</dialog>
+
+<dialog id="ex-dlg" aria-labelledby="ex-title">
+  <h2 id="ex-title" tabindex="-1" autofocus></h2>
+  <label class="field">種目名<input id="ex-name" type="text" maxlength="30" autocomplete="off"></label>
+  <div id="ex-min"></div>
+  <div id="ex-max"></div>
+  <div id="ex-sets"></div>
+  <button id="ex-save" class="primary">保存</button>
+  <div class="row"><button id="ex-del" class="danger">削除</button><button class="cancel">キャンセル</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
